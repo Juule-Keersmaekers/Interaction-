@@ -70,7 +70,7 @@
       const ch = (type, b) => ({ type, doc: { id: b.id, data: () => ({ img: b.img, ts: b.ts }) } });
       const emit = changes => subs.forEach(cb => cb({ docChanges: () => changes }));
       function connect() {
-        ws = new Websocket("ws://interactionkeersmaekersj.netlify.app"); 
+        ws = new WebSocket("ws://interactionkeersmaekersj.netlify.app"); 
         ws.onopen = () => { open = true };
         ws.onclose = () => { open = false; setTimeout(connect, 1500) };
         ws.onmessage = e => {
