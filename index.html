@@ -1,209 +1,310 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Gedachtenwei</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Insectenwei</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
-  <div class="view" id="home">
-    <h1>Gedachtenwei</h1>
-    <div class="status">Kies wat dit scherm moet doen</div>
-    <div class="row">
-      <button class="big" onclick="location.hash='teken'">Tekenscherm</button>
-      <button class="big" onclick="location.hash='scherm'">Vliegscherm</button>
+  <section class="view on" id="home">
+    <div class="center">
+      <h1>Insectenwei</h1>
+      <div class="row"><button class="primary" onclick="location.hash='bouw'">Bouw een insect</button><button
+          onclick="location.hash='vlieg'">Bekijk de insectenwei</button></div>
     </div>
-  </div>
-
-  <div class="view" id="teken">
-    <div id="sky2"></div>
-    <button class="back" onclick="location.hash=''">← Terug</button>
-    <h1>Teken en kleur je vlinder</h1>
-    <div id="shapes"></div>
-    <div id="wrap">
-      <div id="stack"><canvas id="cv" width="800" height="800"></canvas><svg id="ov" viewBox="0 0 200 200"></svg></div>
+  </section>
+  <section class="view" id="bouw">
+    <header class="top"><button onclick="location.hash=''">← Terug</button>
+      <h1>Mijn insectenwerkplaats</h1><button id="reset">Opnieuw</button>
+    </header>
+    <div class="workspace">
+      <aside class="panel">
+        <div id="tabs" class="tabs"></div>
+        <div id="palette" class="palette"></div>
+        <div class="row"><button id="clearPaint">Tekening wissen</button></div>
+        <div class="paint-controls"><label class="picker-label" for="customColor"> <input id="customColor"
+              type="color" value="#ed7894" aria-label="Kies zelf een kleur"></label><label class="brush-label"
+            for="brush">Penseeldikte <output id="brushValue" for="brush">12</output><input id="brush" type="range"
+              min="2" max="40" step="1" value="12" aria-label="Penseeldikte"></label></div><label>Naam van je
+          insect<br><input id="name" maxlength="40"></label><label class="print-option"><input type="checkbox"
+            id="wantPrint"> Ik wil mijn insect laten afdrukken</label>
+      </aside>
+      <main class="stage">
+        <h2>Jouw fantasie-insect</h2>
+        <div class="canvasbox"><svg id="builder" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500"
+            aria-label="Insect bouwen en inkleuren"></svg></div><button class="primary" id="send">Laat mijn insect
+          leven!</button>
+        <p id="message" aria-live="polite"></p>
+      </main>
     </div>
-    <div id="tools"></div>
-    <div id="btns">
-      <button class="act" id="cancel">Opnieuw</button>
-      <button class="act" id="done">Klaar!</button>
-    </div>
-    <div class="status" id="st1"></div>
-  </div>
-
-  <div class="view" id="scherm">
-    <div id="sky"></div>
-    <button class="back" onclick="location.hash=''">← Terug</button>
-    <div id="hud"><span id="st2"></span><button id="fs">Volledig scherm</button><button id="wipe" hidden>Alles
-        wissen</button></div>
-  </div>
-
+  </section>
+  <section class="view skyview" id="vlieg">
+    <div id="sky" class="sky"></div>
+    <header class="top"><button onclick="location.hash=''">← Terug</button>
+      <h1>De insectenwei</h1>
+      <div><span id="count">0 insecten</span> <button id="fullscreen">Volledig scherm</button> <button id="clear"
+          class="danger" hidden>Alles wissen</button></div>
+    </header>
+  </section>
   <script>
-    const $ = id => document.getElementById(id);
-    const SHAPES = [
-      { n: "Klassiek", d: "M97 88 C72 10,3 12,6 68 C8 98,24 108,33 116 C18 148,32 194,64 186 C88 178,97 150,97 122 Z" },
-      { n: "Rond", d: "M97 86 C70 4,-2 24,6 86 C12 148,62 156,97 124 Z" },
-      { n: "Staartjes", d: "M97 88 C72 10,4 12,7 66 C9 96,28 106,40 118 C34 140,24 168,30 196 C52 192,66 168,76 148 C90 140,97 132,97 122 Z" },
-      { n: "Nachtvlinder", d: "M97 92 C62 44,8 46,2 82 C0 108,28 130,58 132 C84 134,97 124,97 118 Z" }];
-    const mir = d => d.replace(/(-?[\d.]+)([ ,])(-?[\d.]+)/g, (m, x, s, y) => (200 - parseFloat(x)) + s + y);
-    let WING = [], shape, outline;
-    const ANT = "M98 66 Q90 45 80 38 M102 66 Q110 45 120 38";
-    function setShape(i) {
-      WING = [SHAPES[i].d, mir(SHAPES[i].d)];
-      shape = new Path2D(); WING.forEach(d => shape.addPath(new Path2D(d)));
-      shape.moveTo(106, 110); shape.ellipse(100, 110, 6, 34, 0, 0, Math.PI * 2); shape.moveTo(108, 72); shape.arc(100, 72, 8, 0, Math.PI * 2);
-      outline = new Path2D(shape); outline.addPath(new Path2D(ANT));
-      $("ov").innerHTML = WING.map(d => '<path d="' + d + '"/>').join("") + '<ellipse cx="100" cy="110" rx="6" ry="34"/><circle cx="100" cy="72" r="8"/><path d="' + ANT + '"/>';
+    'use strict';
+    const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+    const COLORS = ['#ed7894', '#ffb35b', '#ffe277', '#7dcf8d', '#5fbdbb', '#78a9ef', '#a68de0', '#9d765c'];
+    const TYPES = { body: ['Libel', 'Pissebed', 'Vlinder', 'Kever', 'Wesp', 'Spin', 'Duizendpoot', 'Lieveheersbeestje', 'Sprinkhaan', 'Hommel', 'Mot'], head: ['Vliegenkop', 'Steekkop', 'Smalle kop', 'Keverkop', 'Brede kop', 'Muggenkop', 'Ronde kop', 'Maskerkop', 'Langsnuit', 'Sprinkhaankop', 'Spitse snuit', 'Harige kop'], wings: ['Vlinder', 'Zwaluwstaart', 'Kakkerlak', 'Libel', 'Hoornaar', 'Cicade'], legs: ['Duikkever', 'Sluipwesp', 'Honingbij', 'Vlooienkever', 'Veenmol', 'Bidsprinkhaan', 'Luis'], antenna: ['Sprieten', 'Knopjes', 'Krullen'] };
+    const LABELS = { body: 'Lichaam', head: 'Kop', antenna: 'Voelsprieten', legs: 'Poten', wings: 'Vleugels' };
+    const ORDER = ['body', 'head', 'antenna', 'legs', 'wings']; let selectedSide = 'left', palettePage = 0; const PAGE_SIZE = 4;
+    let bodyType = null, partTypes = {}, freeParts = [], nextPartId = 1, category = 'body', color = COLORS[0], brushSize = 12, strokes = [], activeStroke = null, ws = null, online = false, pending = false, items = [], saveResolve = null;
+    const svg = s => `<svg xmlns="${NS}" viewBox="0 0 500 500">${s}</svg>`;
+    // Gestileerde, inkleurbare achterlijven naar de referentietekeningen.
+    // Geen kop, poten, vleugels of voelsprieten in de lichaamsvormen.
+    const BODIES = [
+      { rx: 27, ry: 142, cy: 326, shape: '<path d="M250 185 Q279 220 273 281 L259 457 Q250 480 241 457 L227 281 Q221 220 250 185Z"/>', detail: 'M230 274 Q250 287 270 274 M232 303 Q250 316 268 303 M235 332 Q250 343 265 332 M238 361 Q250 370 262 361 M240 390 Q250 400 260 390 M243 419 Q250 428 257 419' },
+      { rx: 76, ry: 111, cy: 321, shape: '<ellipse cx="250" cy="321" rx="76" ry="111"/>', detail: 'M188 270 Q250 286 312 270 M178 296 Q250 313 322 296 M175 322 Q250 340 325 322 M180 350 Q250 365 320 350 M192 378 Q250 391 308 378 M212 406 Q250 414 288 406' },
+      { rx: 62, ry: 116, cy: 320, shape: '<path d="M250 202 C290 215 313 267 309 321 C307 389 275 435 250 438 C225 435 193 389 191 321 C187 267 210 215 250 202Z"/>', detail: 'M250 216 L250 429 M206 285 Q250 306 294 285 M201 341 Q250 364 299 341' },
+      { rx: 83, ry: 111, cy: 324, shape: '<path d="M250 212 Q331 213 333 312 Q333 414 250 435 Q167 414 167 312 Q169 213 250 212Z"/>', detail: 'M250 220 L250 429 M188 260 Q250 282 312 260 M185 302 Q250 320 315 302 M190 352 Q250 365 310 352' },
+      { rx: 65, ry: 120, cy: 318, shape: '<path d="M250 198 Q306 208 316 289 Q324 357 250 438 Q176 357 184 289 Q194 208 250 198Z"/>', detail: 'M198 257 Q250 277 302 257 M188 303 Q250 330 312 303 M201 356 Q250 378 299 356 M224 404 Q250 414 276 404' },
+      { rx: 79, ry: 100, cy: 319, shape: '<ellipse cx="250" cy="319" rx="79" ry="100"/>', detail: 'M205 264 Q250 243 295 264 M196 372 Q250 396 304 372' },
+      { rx: 34, ry: 146, cy: 326, shape: '<path d="M250 180 Q283 192 282 230 L273 414 Q268 455 250 472 Q232 455 227 414 L218 230 Q217 192 250 180Z"/>', detail: 'M222 222 Q250 238 278 222 M223 248 Q250 263 277 248 M226 274 Q250 289 274 274 M227 300 Q250 314 273 300 M228 326 Q250 340 272 326 M230 352 Q250 367 270 352 M232 378 Q250 391 268 378 M234 403 Q250 417 266 403 M239 432 Q250 441 261 432' },
+      { rx: 90, ry: 108, cy: 321, shape: '<path d="M250 213 C313 213 341 257 340 320 C338 391 301 426 250 429 C199 426 162 391 160 320 C159 257 187 213 250 213Z"/>', detail: 'M250 221 L250 423' },
+      { rx: 48, ry: 137, cy: 330, shape: '<path d="M250 193 Q283 198 297 254 L287 404 Q269 467 250 467 Q231 467 213 404 L203 254 Q217 198 250 193Z"/>', detail: 'M212 261 Q250 276 288 261 M215 302 Q250 318 285 302 M220 344 Q250 359 280 344 M227 388 Q250 401 273 388' },
+      { rx: 79, ry: 108, cy: 321, shape: '<ellipse cx="250" cy="321" rx="79" ry="108"/>', detail: 'M190 263 Q250 285 310 263 M176 310 Q250 333 324 310 M184 359 Q250 381 316 359 M208 402 Q250 416 292 402' },
+      { rx: 52, ry: 129, cy: 322, shape: '<path d="M250 193 Q295 205 302 292 L286 405 Q270 451 250 451 Q230 451 214 405 L198 292 Q205 205 250 193Z"/>', detail: 'M250 201 L250 444 M208 274 Q250 289 292 274 M210 320 Q250 338 290 320 M216 368 Q250 386 284 368' }
+    ];
+    function bodyMarkup(type, c) {
+      const b = BODIES[type] || BODIES[0];
+      return `<g fill="${c}" stroke="#20262b" stroke-width="6" stroke-linejoin="round">${b.shape}</g><path d="${b.detail}" fill="none" stroke="#20262b" stroke-width="3" opacity=".8" pointer-events="none"/>`;
     }
-    setShape(0);
+    // Twaalf inkleurbare kopvormen, gebaseerd op de aangeleverde referentie.
+    const HEADS = [
+      { outline: 'M195 143 Q190 98 250 95 Q310 98 305 143 Q310 187 250 200 Q190 187 195 143Z', details: 'M250 106 Q222 142 207 169 M250 106 Q278 142 293 169 M235 170 Q250 148 265 170 M244 182 L250 195 L256 182' },
+      { outline: 'M250 97 Q310 108 305 155 Q290 188 267 191 L250 224 L233 191 Q210 188 195 155 Q190 108 250 97Z', details: 'M250 101 L250 164 M205 156 Q225 181 250 166 Q275 181 295 156 M232 184 L250 204 L268 184' },
+      { outline: 'M225 103 Q250 88 275 103 Q302 128 279 179 L258 205 L250 236 L242 205 L221 179 Q198 128 225 103Z', details: 'M250 105 L250 206 M213 145 Q233 177 244 169 M287 145 Q267 177 256 169' },
+      { outline: 'M250 98 Q314 95 320 146 Q322 183 250 201 Q178 183 180 146 Q186 95 250 98Z', details: 'M250 103 L250 187 M205 124 Q220 164 236 179 M295 124 Q280 164 264 179' },
+      { outline: 'M182 132 Q192 98 250 113 Q308 98 318 132 L310 171 Q250 207 190 171Z', details: 'M204 123 Q207 158 222 174 M296 123 Q293 158 278 174 M232 157 L250 180 L268 157' },
+      { outline: 'M250 110 Q294 100 301 144 Q298 185 267 185 L250 230 L233 185 Q202 185 199 144 Q206 100 250 110Z', details: 'M250 110 L250 188 M210 141 Q225 173 245 171 M290 141 Q275 173 255 171' },
+      { outline: 'M250 100 A57 57 0 1 1 249.9 100Z', details: 'M250 102 L250 194 M211 153 Q230 185 250 173 Q270 185 289 153' },
+      { outline: 'M250 95 Q315 97 311 150 Q303 192 250 203 Q197 192 189 150 Q185 97 250 95Z', details: 'M250 102 L250 184 M208 136 Q227 169 242 172 M292 136 Q273 169 258 172' },
+      { outline: 'M250 102 Q291 111 289 148 Q278 177 263 183 L256 238 Q250 251 244 238 L237 183 Q222 177 211 148 Q209 111 250 102Z', details: 'M250 111 L250 235 M220 141 Q233 160 243 167 M280 141 Q267 160 257 167' },
+      { outline: 'M250 112 Q290 109 291 146 Q283 170 270 184 L271 219 L250 242 L229 219 L230 184 Q217 170 209 146 Q210 109 250 112Z', details: 'M250 117 L250 218 M218 145 Q234 165 244 163 M282 145 Q266 165 256 163' },
+      { outline: 'M250 100 Q292 104 292 153 Q279 181 260 191 L254 252 Q250 260 246 252 L240 191 Q221 181 208 153 Q208 104 250 100Z', details: 'M250 107 L250 247 M215 145 Q230 172 243 179 M285 145 Q270 172 257 179' },
+      { outline: 'M250 101 Q293 107 292 150 Q282 190 250 206 Q218 190 208 150 Q207 107 250 101Z', details: 'M250 108 Q238 139 250 158 Q262 139 250 108 M224 164 Q250 193 276 164' }
+    ];
+    function headShape(type, c) { const h = HEADS[type] || HEADS[0]; return `<path d="${h.outline}" fill="${c}" stroke="#20262b" stroke-width="6" stroke-linejoin="round"/><path d="${h.details}" fill="none" stroke="#20262b" stroke-width="3.5" stroke-linecap="round" pointer-events="none"/>` }
+    function partMarkup(cat, type, c) {
+      if (cat === 'head') return headShape(type, c);
+      if (cat === 'antenna') return `<path d="M230 120 Q${type === 2 ? 145 : 192} 50 ${type === 2 ? 174 : 195} 37 M270 120 Q${type === 2 ? 355 : 308} 50 ${type === 2 ? 326 : 305} 37" stroke="#20262b" stroke-width="9" fill="none" stroke-linecap="round"/>${type === 1 ? '<circle cx="195" cy="37" r="13" fill="#20262b"/><circle cx="305" cy="37" r="13" fill="#20262b"/>' : ''}`;
+    }
 
-    /* ====== Verbinding met de Node.js-server (WebSocket) ====== */
-    const isAdminKey = new URLSearchParams(location.search).get("admin"); // open met ?admin=wachtwoord voor "Alles wissen"
-    const isAdmin = !!isAdminKey;
-    const db = (function () {
-      const proto = location.protocol === "https:" ? "wss://" : "ws://";
-      let ws = null, open = false, ready = false, items = []; const subs = new Set();
-      const ch = (type, b) => ({ type, doc: { id: b.id, data: () => ({ img: b.img, ts: b.ts }) } });
-      const emit = changes => subs.forEach(cb => cb({ docChanges: () => changes }));
-      function connect() {
-        ws = new WebSocket(proto + location.host);
-        ws.onopen = () => { open = true };
-        ws.onclose = () => { open = false; setTimeout(connect, 1500) };
-        ws.onmessage = e => {
-          let m; try { m = JSON.parse(e.data) } catch (x) { return }
-          if (m.type === "init") {
-            const old = items; items = m.items; ready = true;
-            const ids = new Set(items.map(b => b.id)), oids = new Set(old.map(b => b.id));
-            emit([...old.filter(b => !ids.has(b.id)).map(b => ch("removed", b)), ...items.filter(b => !oids.has(b.id)).map(b => ch("added", b))]);
-          }
-          else if (m.type === "add") { items.push(m.item); emit([ch("added", m.item)]) }
-          else if (m.type === "remove") { const b = items.find(x => x.id === m.id); if (b) { items = items.filter(x => x !== b); emit([ch("removed", b)]) } }
-        };
+    // Zes vleugelvormen gebaseerd op de aangeleverde schetsen.
+    // De paden gebruiken lokale coordinaten, zodat links en rechts spiegelbeelden zijn.
+    function wingSide(side, type, c) {
+      const shapes = [
+        // Vlinder: brede boven- en ondervleugel.
+        ['M0 0 C-42 -75 -143 -148 -157 -94 C-169 -44 -90 -11 0 0 Z', 'M0 0 C-83 0 -145 36 -123 95 C-95 141 -30 94 0 0 Z'],
+        // Zwaluwstaart: gegolfde buitenrand met staartje.
+        ['M0 0 C-50 -85 -151 -152 -166 -104 Q-153 -87 -169 -73 Q-146 -57 -157 -42 Q-133 -23 -145 -10 Q-81 -13 0 0 Z', 'M0 0 C-78 -3 -138 12 -128 60 Q-115 74 -122 92 Q-98 90 -102 112 Q-72 100 -53 127 Q-32 145 -21 162 Q-8 169 -13 148 Q-34 74 0 0 Z'],
+        // Kakkerlak: afgeronde, overlappende dekschilden.
+        ['M0 0 C-17 -75 -58 -138 -91 -127 C-133 -113 -126 -31 0 0 Z', 'M0 0 C-70 -36 -152 -29 -146 21 C-142 67 -68 56 0 0 Z'],
+        // Libel: twee smalle, lange doorschijnende vleugels.
+        ['M0 0 C-25 -67 -63 -164 -88 -154 C-122 -135 -67 -37 0 0 Z', 'M0 0 C-65 -35 -160 -80 -170 -43 C-182 -6 -82 22 0 0 Z'],
+        // Hoornaar: lange bovenvleugel met kortere ondervleugel.
+        ['M0 0 C-34 -60 -103 -134 -129 -112 C-152 -88 -67 -12 0 0 Z', 'M0 0 C-66 -13 -141 10 -150 37 C-146 63 -60 27 0 0 Z'],
+        // Cicade: hoog, smal bovenvlak en klein achtervleugeltje.
+        ['M0 0 C-15 -85 -38 -168 -66 -157 C-112 -136 -75 -30 0 0 Z', 'M0 0 C-64 -38 -121 -57 -133 -22 C-142 16 -62 25 0 0 Z']
+      ];
+      const pair = shapes[type] || shapes[0];
+      // Geen losse grijze nerven: die liepen buiten de vleugelvormen.
+      // De zwarte contouren blijven zichtbaar tijdens het inkleuren.
+      const result = pair.map(d => `<path d="${d}" fill="${c}" stroke="#20262b" stroke-width="5" stroke-linejoin="round"/>`).join('');
+      return `<g transform="scale(${side === 'left' ? 1 : -1} 1)">${result}</g>`;
+    }
+    function brushPaths() { return [...strokes, ...(activeStroke ? [activeStroke] : [])].filter(s => s.points.length).map(s => `<polyline points="${s.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.size}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') }
+    function layer(shape, id, geometry) { const outlines = shape.replace(/fill="(?!none)[^"]+"/g, 'fill="none"'); return `<g><defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse">${geometry}</clipPath></defs>${shape}<g clip-path="url(#${id})">${brushPaths()}</g>${outlines}</g>` }
+    function bodyClip() { return BODIES[bodyType].shape.replace(/<ellipse /g, '<ellipse ').replace(/<path /g, '<path ') }
+    function headClip(type) { return `<path d="${HEADS[type].outline}"/>` }
+    function headOffset() {
+      // Kop raakt de bovenrand van elk gekozen lichaam.
+      const b = BODIES[bodyType]; return (b.cy - b.ry) - 205;
+    }
+    // Gestileerde silhouetten van zeven poottypen uit de referentie.
+    const LEG_SHAPES = [
+      'M0 0 L28 -12 Q46 -25 57 -5 L68 33 L91 53', // duikkever
+      'M0 0 L30 -27 L67 -43 L92 -10 L113 40', // sluipwesp
+      'M0 0 L29 -12 L57 15 L72 40 L97 47', // honingbij
+      'M0 0 L22 16 L56 0 L78 34 L96 50', // vlooienkever
+      'M0 0 L25 -17 Q48 -34 57 -4 L73 22 L91 15', // veenmol
+      'M0 0 L35 29 L55 -56 L85 -62 L106 32', // bidsprinkhaan
+      'M0 0 L24 13 L52 -4 L75 15 L96 33' // luis
+    ];
+    function freeShape(part) {
+      const { cat, type, side } = part;
+      if (cat === 'wings') {
+        // Vleugels vertrekken net naast de schouders en lopen naar buiten.
+        const x = side === 'left' ? 220 : 280;
+        return `<g transform="translate(${x} 256) scale(1.04)">${wingSide(side, type, '#ffffff')}</g>`;
       }
-      connect();
-      const send = o => { if (!open) return Promise.reject(new Error("offline")); ws.send(JSON.stringify(o)); return Promise.resolve() };
-      return {
-        collection: () => ({
-          add: o => send({ type: "add", img: o.img }),
-          get: () => Promise.resolve({ docs: items.map(b => ({ id: b.id })) }),
-          orderBy: () => ({ limit: () => ({ onSnapshot: cb => { subs.add(cb); if (ready) cb({ docChanges: () => items.map(b => ch("added", b)) }); return () => subs.delete(cb) } }) })
-        }),
-        doc: p => ({ delete: () => send({ type: "delete", id: p.split("/")[1], key: isAdminKey }) })
-      };
-    })();
-
-    /* ---------- routing ---------- */
-    let stopDisplay = null;
-    function route() {
-      const h = location.hash.replace("#", "");
-      const v = (h === "teken" || h === "scherm") ? h : "home";
-      ["home", "teken", "scherm"].forEach(n => $(n).classList.toggle("on", n === v));
-      if (stopDisplay) { stopDisplay(); stopDisplay = null }
-      if (v === "scherm") stopDisplay = startDisplay($("sky"));
-      if (v === "teken") stopDisplay = startDisplay($("sky2"));
-      if (v === "teken") $("st1").textContent = db ? "" : "Geen verbinding: vlinders kunnen niet verstuurd worden.";
+      // De lichaamssoort bepaalt het aantal poten per kant.
+      // Spin: 4, pissebed: 7, duizendpoot: 12, overige insecten: 3.
+      const count = bodyType === 5 ? 4 : bodyType === 1 ? 7 : bodyType === 6 ? 12 : 3;
+      const { rx, ry, cy } = BODIES[bodyType], sign = side === 'left' ? -1 : 1;
+      const d = LEG_SHAPES[type] || LEG_SHAPES[0];
+      const paths = Array.from({ length: count }, (_, i) => {
+        const y = cy - ry * .72 + (i + .5) * (ry * 1.44 / count);
+        const t = (y - cy) / ry, edge = rx * Math.sqrt(Math.max(0, 1 - t * t));
+        const x = 250 + sign * (edge - 3);
+        const scale = count > 7 ? .46 : count > 4 ? .66 : count === 4 ? .85 : 1;
+        const tilt = (i - (count - 1) / 2) * 5;
+        return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sign * scale} ${scale}) rotate(${tilt})"><path d="${d}" fill="none" stroke="#20262b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }).join('');
+      return `<g>${paths}</g>`;
     }
-    addEventListener("hashchange", route); route();
-
-    /* ---------- tekenscherm ---------- */
-    const cv = $("cv"), cx = cv.getContext("2d"), S = 4;
-    const colors = ["#ff4d6d", "#ff9f1c", "#ffd93d", "#6bd968", "#1fb5a5", "#3da5ff", "#7b5cff", "#d65cff", "#8a5a3b", "#2a2a3a", "#ffffff"];
-    let col = colors[0], size = 16;
-    const tools = $("tools");
-    colors.forEach((c, i) => {
-      const b = document.createElement("button"); b.className = "sw" + (i ? "" : " on"); b.style.background = c; b.setAttribute("aria-label", "kleur " + (i + 1));
-      b.onclick = () => { col = c; tools.querySelectorAll(".sw").forEach(x => x.classList.remove("on")); b.classList.add("on") }; tools.appendChild(b)
-    });
-    [[6, 6], [16, 12], [34, 20]].forEach(([s, d], i) => {
-      const b = document.createElement("button"); b.className = "sz" + (i == 1 ? " on" : ""); b.innerHTML = '<i style="width:' + d + 'px;height:' + d + 'px"></i>';
-      b.setAttribute("aria-label", "penseel " + (i + 1)); b.onclick = () => { size = s; tools.querySelectorAll(".sz").forEach(x => x.classList.remove("on")); b.classList.add("on") }; tools.appendChild(b)
-    });
-    function base() { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, 800, 800); cx.setTransform(S, 0, 0, S, 0, 0); cx.fillStyle = "#fff"; cx.fill(shape); cx.restore() }
-    base();
-    const sh = $("shapes");
-    SHAPES.forEach((s, i) => {
-      const b = document.createElement("button"); b.className = "shp" + (i ? "" : " on"); b.title = s.n; b.setAttribute("aria-label", s.n);
-      b.innerHTML = '<svg viewBox="0 0 200 200" width="100%" height="100%"><g fill="rgba(255,255,255,.85)" stroke="#2a2a3a" stroke-width="6" stroke-linejoin="round"><path d="' + s.d + '"/><path d="' + mir(s.d) + '"/></g><ellipse cx="100" cy="110" rx="8" ry="34" fill="#2a2a3a"/></svg>';
-      b.onclick = () => { setShape(i); sh.querySelectorAll(".shp").forEach(x => x.classList.remove("on")); b.classList.add("on"); base() }; sh.appendChild(b)
-    });
-    let last = null;
-    function pt(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * 800 / r.height] }
-    function seg(a, b) {
-      cx.save(); cx.setTransform(S, 0, 0, S, 0, 0); cx.clip(shape); cx.setTransform(1, 0, 0, 1, 0, 0);
-      cx.strokeStyle = col; cx.lineWidth = size; cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.restore()
+    function paintLayer(shape, clip, id) {
+      // White opaque fill, screen-space brush strokes, then crisp black outlines.
+      const outlines = shape.replace(/fill="(?!none)[^"]+"/g, 'fill="none"');
+      return `<g><defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse">${clip}</clipPath></defs>${shape}<g clip-path="url(#${id})">${brushPaths()}</g><g pointer-events="none">${outlines}</g></g>`;
     }
-    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = pt(e); seg(last, last) });
-    cv.addEventListener("pointermove", e => { if (!last) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const ev of (evs.length ? evs : [e])) { const p = pt(ev); seg(last, p); last = p } });
-    ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { last = null }));
-    $("cancel").onclick = base;
-    function toast(t) { $("st1").textContent = t; setTimeout(() => { if ($("st1").textContent === t) $("st1").textContent = "" }, 2500) }
-    $("done").onclick = async () => {
-      if (!db) { toast("Geen verbinding: kan niet versturen."); return }
-      const ui = $("teken"); ui.classList.add("busy");
-      const out = document.createElement("canvas"); out.width = out.height = 360; const o = out.getContext("2d");
-      o.drawImage(cv, 0, 0, 360, 360); o.setTransform(1.8, 0, 0, 1.8, 0, 0); o.strokeStyle = "#2a2a3a"; o.lineWidth = 2.5; o.lineJoin = o.lineCap = "round"; o.stroke(outline);
-      const img = out.toDataURL("image/png");
-      const w = $("wrap");
-      await w.animate([{ transform: "scale(1)", filter: "brightness(1)", opacity: 1 },
-      { transform: "scale(1.1)", filter: "brightness(2.2) drop-shadow(0 0 30px #fff)", opacity: 1, offset: .25 },
-      { transform: "translate(30vw,-40vh) scale(.1)", filter: "brightness(1.6)", opacity: .2 }], { duration: 280, easing: "cubic-bezier(.6,0,.9,.4)" }).finished;
-      try { await db.collection("butterflies").add({ img, ts: Date.now() }); toast("Verstuurd! 🦋 Kijk naar het vliegscherm.") }
-      catch (err) { toast("Versturen mislukt, probeer opnieuw."); ui.classList.remove("busy"); return }
-      base();
-      await new Promise(r => setTimeout(r, 400));
-      await w.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "scale(1)" }], { duration: 350, easing: "ease-out" }).finished;
-      ui.classList.remove("busy");
-    };
-
-    /* ---------- vliegscherm ---------- */
-    $("fs").onclick = () => { try { document.documentElement.requestFullscreen() } catch (e) { } };
-    function startDisplay(sky) {
-      sky.innerHTML = "";
-      const fl = new Map(); let first = true, raf = 0, unsub = null, t0 = performance.now(), dead = false;
-      if (!db) { $("st2").textContent = "Geen verbinding met de vlinderwei."; return () => { } }
-      $("wipe").hidden = !isAdmin;
-      $("wipe").onclick = async () => {
-        const b = $("wipe"); if (b.dataset.s !== "1") { b.dataset.s = "1"; b.textContent = "Zeker? Klik nogmaals"; setTimeout(() => { b.dataset.s = ""; b.textContent = "Alles wissen" }, 3000); return }
-        b.dataset.s = ""; b.textContent = "Alles wissen"; const s = await db.collection("butterflies").get(); for (const d of s.docs) await db.doc("butterflies/" + d.id).delete()
-      };
-      function add(d, fresh) {
-        const data = d.data() || {}; const src = data.img;
-        if (typeof src !== "string" || !src.startsWith("data:image/png;base64,") || fl.has(d.id)) return;
-        const W = innerWidth, H = innerHeight, sz = Math.max(70, Math.min(W, H) / 7) * (0.8 + Math.random() * 0.4);
-        const el = document.createElement("div"); el.className = "fl" + (fresh ? " fresh" : ""); el.style.width = el.style.height = sz + "px";
-        const im = new Image(); im.src = src; im.draggable = false; im.style.animationDuration = (0.25 + Math.random() * 0.2) + "s"; im.style.animationDelay = (-Math.random()) + "s";
-        el.appendChild(im); sky.appendChild(el);
-        const f = { el, sz, x: fresh ? W / 2 : Math.random() * W, y: fresh ? H / 2 : Math.random() * H, a: Math.random() * Math.PI * 2, s: (40 + Math.random() * 50) * Math.max(1, Math.min(W, H) / 700), t: Math.random() * 10, w: .6 + Math.random() * 1.2, sc: fresh ? 4 : 1 };
-        fl.set(d.id, f); if (fresh) setTimeout(() => el.classList.remove("fresh"), 500);
+    function composition() {
+      if (bodyType === null) return '';
+      let result = paintLayer(bodyMarkup(bodyType, '#ffffff'), bodyClip(), 'colorBody');
+      if (partTypes.head !== undefined) {
+        const t = `translate(0 ${headOffset()}) rotate(180 250 165)`;
+        const shape = `<g transform="${t}">${headShape(partTypes.head, '#ffffff')}</g>`;
+        // Use a direct transformed path, not a nested group inside the clipPath.
+        const clip = `<path d="${HEADS[partTypes.head].outline}" transform="${t}"/>`;
+        result += paintLayer(shape, clip, 'colorHead');
       }
-      unsub = db.collection("butterflies").orderBy("ts", "desc").limit(80).onSnapshot(snap => {
-        snap.docChanges().forEach(c => {
-          if (c.type === "added") add(c.doc, !first);
-          else if (c.type === "removed") { const f = fl.get(c.doc.id); if (f) { f.el.remove(); fl.delete(c.doc.id) } }
-        });
-        first = false; $("st2").textContent = fl.size ? fl.size + " vlinders" : "Nog geen vlinders. Teken de eerste!";
-      }, () => { $("st2").textContent = "Kan vlinders niet laden." });
-      let prev = performance.now();
-      function tick(now) {
-        if (dead) return; const dt = Math.min(.05, (now - prev) / 1000); prev = now; const W = innerWidth, H = innerHeight;
-        for (const f of fl.values()) {
-          f.t += dt; f.a += Math.sin(f.t * f.w * 2) * 1.2 * dt + (Math.random() - .5) * .8 * dt;
-          f.x += Math.cos(f.a) * f.s * dt; f.y += Math.sin(f.a) * f.s * dt + Math.sin(f.t * 5) * .4;
-          f.sc += (1 - f.sc) * Math.min(1, dt * 6);
-          const m = f.sz * 1.2;
-          if (f.x < -m) f.x = W + m * .2; else if (f.x > W + m * .2) f.x = -m;
-          if (f.y < -m) f.y = H + m * .2; else if (f.y > H + m * .2) f.y = -m;
-          f.el.style.transform = "translate(" + (f.x - f.sz / 2) + "px," + (f.y - f.sz / 2) + "px) rotate(" + (f.a * 180 / Math.PI + 90) + "deg) scale(" + f.sc + ")";
+      if (partTypes.antenna !== undefined) {
+        // Zonder kop worden de sprieten aan de bovenrand van het lichaam bevestigd.
+        const top = BODIES[bodyType].cy - BODIES[bodyType].ry;
+        const offset = partTypes.head === undefined ? top - 120 : headOffset() + 20;
+        result += `<g transform="translate(0 ${offset}) translate(0 120) scale(1 .65) translate(0 -120)">${partMarkup('antenna', partTypes.antenna, '#20262b')}</g>`;
+      }
+      for (const cat of ['legs', 'wings']) for (const side of ['left', 'right']) {
+        const part = freeParts.find(p => p.cat === cat && p.side === side);
+        if (!part) continue;
+        const shape = freeShape(part);
+        if (cat === 'wings') {
+          const x = side === 'left' ? 220 : 280;
+          const sign = side === 'left' ? 1 : -1;
+          const t = `translate(${x} 256) scale(1.04) scale(${sign} 1)`;
+          // Extract only the closed wing outlines; each is a filled clipping path.
+          const paths = [...wingSide(side, part.type, '#ffffff').matchAll(/<path d="([^"]+)"/g)].map(m => `<path d="${m[1]}" transform="${t}"/>`).join('');
+          result += paintLayer(shape, paths, 'colorWing' + part.id);
+        } else result += shape;
+      }
+      return result;
+    }
+    function draw() { $('builder').innerHTML = bodyType === null ? '' : composition() + '<rect width="500" height="500" fill="transparent" pointer-events="all"/>' }
+    function addPart(cat, type, side) {
+      if (bodyType === null) return;
+      const existing = freeParts.find(p => p.cat === cat && p.side === side);
+      // Een gekozen soort vervangt de vorige soort aan dezelfde kant.
+      if (existing) { existing.type = type; return }
+      freeParts.push({
+        id: nextPartId++, cat, type, side,
+        x: cat === 'wings' ? (side === 'left' ? 175 : 325) : (side === 'left' ? 205 : 295),
+        y: cat === 'wings' ? 242 : 235
+      });
+    }
+    function palette() {
+      const tabs = $('tabs'); tabs.innerHTML = '';
+      ORDER.forEach(cat => {
+        const b = document.createElement('button'); b.textContent = LABELS[cat];
+        b.className = cat === category ? 'active' : '';
+        b.disabled = bodyType === null && cat !== 'body';
+        b.onclick = () => { category = cat; palettePage = 0; palette() }; tabs.append(b);
+      });
+      const p = $('palette'); p.innerHTML = '';
+      if (category === 'legs' || category === 'wings') {
+        const sides = document.createElement('div'); sides.className = 'side-choice';
+        for (const side of ['left', 'right']) {
+          const b = document.createElement('button'); b.textContent = side === 'left' ? 'Links' : 'Rechts';
+          b.className = selectedSide === side ? 'active' : '';
+          b.onclick = () => { selectedSide = side; palette() }; sides.append(b);
         }
-        raf = requestAnimationFrame(tick);
+        p.append(sides);
       }
-      raf = requestAnimationFrame(tick);
-      return () => { dead = true; cancelAnimationFrame(raf); if (unsub) unsub() };
+      const pages = Math.ceil(TYPES[category].length / PAGE_SIZE); palettePage = Math.max(0, Math.min(pages - 1, palettePage));
+      TYPES[category].forEach((name, i) => {
+        if (Math.floor(i / PAGE_SIZE) !== palettePage) return;
+        const b = document.createElement('button');
+        const chosen = category === 'body' ? bodyType === i :
+          category === 'head' || category === 'antenna' ? partTypes[category] === i :
+            freeParts.some(part => part.cat === category && part.side === selectedSide && part.type === i);
+        b.className = chosen ? 'active' : '';
+        const art = category === 'body' ? bodyMarkup(i, '#ffffff') :
+          category === 'wings' ? wingSide('left', i, '#ffffff') :
+            category === 'legs' ? `<g transform="translate(175 220) scale(1.6)"><path d="${LEG_SHAPES[i]}" fill="none" stroke="#20262b" stroke-width="6" stroke-linecap="round"/></g>` :
+              category === 'head' ? `<g transform="rotate(180 250 165)">${partMarkup(category, i, '#ffffff')}</g>` : partMarkup(category, i, '#ffffff');
+        const previewBox = category === 'wings' ? '-190 -175 205 355' : category === 'body' ? '130 165 240 320' : category === 'head' ? '165 85 170 185' : category === 'legs' ? '145 105 225 250' : '0 0 500 500';
+        b.setAttribute("aria-label", name);
+        b.title = name;
+        b.innerHTML = `<svg class="${category === 'wings' ? 'wing-preview' : category === 'body' ? 'body-preview' : category === 'head' ? 'head-preview' : category === 'legs' ? 'leg-preview' : ''}" viewBox="${previewBox}" preserveAspectRatio="xMidYMid meet">${art}</svg>`;
+        b.onclick = () => {
+          if (category === 'body') {
+            // Een ander lichaam kiezen wist de andere onderdelen niet.
+            bodyType = i;
+            // Blijf bij de lichaamskeuze zodat alle vormen bekeken kunnen worden.
+          } else if (category === 'head' || category === 'antenna') {
+            partTypes[category] = i;
+            // Blijf bij kop of voelsprieten tot de bezoeker zelf wisselt.
+          } else {
+            addPart(category, i, selectedSide);
+            // De bezoeker kiest zelf wanneer links of rechts wordt aangepast.
+          }
+          palette(); draw();
+        };
+        p.append(b);
+      });
+      if (palettePage === pages - 1) {
+        // Een extra keuze om een onderdeel bewust weg te laten.
+        const none = document.createElement('button');
+        none.type = 'button'; none.className = 'none-choice';
+        none.setAttribute('aria-label', 'Geen ' + LABELS[category].toLowerCase());
+        none.title = 'Geen ' + LABELS[category].toLowerCase();
+        const absent = category === 'body' ? bodyType === null :
+          category === 'head' || category === 'antenna' ? partTypes[category] === undefined :
+            !freeParts.some(part => part.cat === category && part.side === selectedSide);
+        if (absent) none.classList.add('active');
+        none.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="37" fill="none" stroke="#20262b" stroke-width="10"/><path d="M24 76 L76 24" stroke="#20262b" stroke-width="10" stroke-linecap="round"/></svg>';
+        none.onclick = () => {
+          if (category === 'body') {
+            bodyType = null; partTypes = {}; freeParts = []; strokes = []; activeStroke = null;
+          } else if (category === 'head' || category === 'antenna') {
+            delete partTypes[category];
+          } else {
+            freeParts = freeParts.filter(part => !(part.cat === category && part.side === selectedSide));
+          }
+          palette(); draw();
+        };
+        p.append(none);
+      }
+      if (pages > 1) {
+        const nav = document.createElement('div'); nav.className = 'palette-nav';
+        const back = document.createElement('button'); back.type = 'button'; back.textContent = '←'; back.setAttribute('aria-label', 'Vorige vormen'); back.disabled = palettePage === 0;
+        back.onclick = () => { palettePage--; palette() };
+        const status = document.createElement('span'); status.textContent = `${palettePage + 1} / ${pages}`;
+        const next = document.createElement('button'); next.type = 'button'; next.textContent = '→'; next.setAttribute('aria-label', 'Volgende vormen'); next.disabled = palettePage === pages - 1;
+        next.onclick = () => { palettePage++; palette() }; nav.append(back, status, next); p.append(nav);
+      }
     }
+    function coords(e) { const r = $('builder').getBoundingClientRect(); return { x: (e.clientX - r.left) * 500 / r.width, y: (e.clientY - r.top) * 500 / r.height } }
+    $('builder').addEventListener('pointerdown', e => { if (bodyType === null) return; e.preventDefault(); const p = coords(e); activeStroke = { color, size: brushSize, points: [[p.x, p.y], [p.x + .01, p.y + .01]] }; $('builder').setPointerCapture(e.pointerId); draw() }); $('builder').addEventListener('pointermove', e => { if (!activeStroke) return; const p = coords(e); activeStroke.points.push([p.x, p.y]); draw() }); function endPaint() { if (activeStroke) { strokes.push(activeStroke); activeStroke = null; draw() } } $('builder').addEventListener('pointerup', endPaint); $('builder').addEventListener('pointercancel', endPaint);
+    $('brush').oninput = e => {
+      brushSize = Number(e.target.value);
+      $('brushValue').textContent = brushSize;
+    };
+    $('customColor').oninput = e => { color = e.target.value };
+    $('clearPaint').onclick = () => { strokes = []; draw() };
+    function reset() { bodyType = null; partTypes = {}; freeParts = []; strokes = []; activeStroke = null; category = 'body'; selectedSide = 'left'; palettePage = 0; $('name').value = ''; $('wantPrint').checked = false; $('message').textContent = ''; palette(); draw() } $('reset').onclick = reset;
+    async function png() { const blob = new Blob([svg(composition())], { type: 'image/svg+xml' }), url = URL.createObjectURL(blob); try { const im = new Image(); await new Promise((resolve, reject) => { im.onload = resolve; im.onerror = reject; im.src = url }); const canvas = document.createElement('canvas'); canvas.width = canvas.height = 500; canvas.getContext('2d').drawImage(im, 0, 0, 500, 500); return canvas.toDataURL('image/png') } finally { URL.revokeObjectURL(url) } }
+    $('send').onclick = async () => { if (bodyType === null) { $('message').textContent = 'Kies een lichaam.'; return } if (!online) { $('message').textContent = 'Geen serververbinding.'; return } if (pending) return; pending = true; $('send').disabled = true; $('message').textContent = 'Je insect wordt verstuurd...'; try { const img = await png(), name = $('name').value.trim() || 'Mijn fantasie-insect'; const ack = new Promise((resolve, reject) => { const timer = setTimeout(() => { saveResolve = null; reject(Error('Geen bevestiging ontvangen')) }, 6000); saveResolve = { resolve: () => { clearTimeout(timer); resolve() }, reject: e => { clearTimeout(timer); reject(e) } } }); ws.send(JSON.stringify({ type: 'add', img, name, flying: freeParts.some(p => p.cat === 'wings'), print: $('wantPrint').checked })); await ack; reset() } catch (err) { $('message').textContent = 'Versturen mislukt: ' + err.message } finally { pending = false; $('send').disabled = false } };
+    function connect() { ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host); ws.onopen = () => online = true; ws.onclose = () => { online = false; if (saveResolve) { saveResolve.reject(Error('Verbinding verbroken')); saveResolve = null } setTimeout(connect, 1500) }; ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch { return } if (m.type === 'init') items = m.items || []; if (m.type === 'add') items.push(m.item); if (m.type === 'remove') items = items.filter(x => x.id !== m.id); if (m.type === 'clear') items = []; if (m.type === 'saved' && saveResolve) { const s = saveResolve; saveResolve = null; s.resolve() } updateSky() } } if (location.protocol === 'http:' || location.protocol === 'https:') connect();
+    const flies = new Map(); function updateSky() { const sky = $('sky'), ids = new Set(items.map(x => x.id)); for (const [id, f] of flies) if (!ids.has(id)) { f.el.remove(); flies.delete(id) } for (const item of items) { if (flies.has(item.id)) continue; const el = document.createElement('div'); el.className = 'fly'; const im = new Image(); im.src = item.img; im.alt = item.name; el.append(im); sky.append(el); flies.set(item.id, { el, x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, t: Math.random() * 20, s: item.flying ? 35 : 9, flying: item.flying }) } $('count').textContent = items.length + ' insecten' } let prev = 0; function tick(now) { const dt = Math.min((now - prev) / 1000 || 0, .05); prev = now; if (location.hash === '#vlieg') for (const f of flies.values()) { f.t += dt; f.a += Math.sin(f.t) * dt * .7; f.x += Math.cos(f.a) * f.s * dt; f.y += Math.sin(f.a) * f.s * dt; if (f.x > innerWidth + 120) f.x = -120; if (f.x < -120) f.x = innerWidth + 120; if (f.y > innerHeight + 120) f.y = -120; if (f.y < -120) f.y = innerHeight + 120; f.el.style.transform = `translate(${f.x}px,${f.y}px) rotate(${f.a * 180 / Math.PI + 90}deg)` } requestAnimationFrame(tick) } requestAnimationFrame(tick);
+    $('fullscreen').onclick = () => document.documentElement.requestFullscreen?.(); const admin = new URLSearchParams(location.search).get('admin'); $('clear').hidden = !admin; $('clear').onclick = () => { if (admin && confirm('Alle insecten definitief wissen?')) ws?.send(JSON.stringify({ type: 'clear', key: admin })) }; function route() { const v = location.hash === '#bouw' ? 'bouw' : location.hash === '#vlieg' ? 'vlieg' : 'home'; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v)) } addEventListener('hashchange', route); route(); palette(); draw();
   </script>
 </body>
 

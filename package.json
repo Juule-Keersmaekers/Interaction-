@@ -1,7 +1,1 @@
-{
-  "name": "vlinderwei",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "express": "^4.19.2", "ws": "^8.17.0" }
-}
+{"name":"insectenwei","version":"1.0.0","private":true,"scripts":{"start":"node server.js"},"dependencies":{"express":"^4.19.2","ws":"^8.17.0"}}
