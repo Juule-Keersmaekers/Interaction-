@@ -1,0 +1,4 @@
+node_modules/
+insects.json
+print-jobs.json
+.DS_Store

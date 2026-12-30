@@ -25,8 +25,14 @@ const broadcast=msg=>wss.clients.forEach(ws=>send(ws,msg));
 function resetDay(){const d=dayKey();if(d!==currentDay){currentDay=d;items=[];broadcast({type:'clear'});save()}}
 items=items.filter(x=>x.ts&&dayKey(x.ts)===currentDay);save();
 setInterval(resetDay,1000).unref();
-// Lokale printbalie zonder aanmelding.
-function staffAuth(req,res,next){next()}
+// Printbalie met wachtwoord zodra STAFF_PASSWORD is ingesteld (lokaal mag het leeg blijven).
+function staffAuth(req,res,next){
+ const pass=process.env.STAFF_PASSWORD;
+ if(!pass)return next();
+ const given=Buffer.from((req.headers.authorization||'').replace(/^Basic /,''),'base64').toString();
+ if(given.slice(given.indexOf(':')+1)===pass)return next();
+ res.set('WWW-Authenticate','Basic realm="Medewerkers"').status(401).send('Wachtwoord nodig');
+}
 app.get('/',(_,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.get('/style.css',(_,res)=>res.sendFile(path.join(__dirname,'style.css')));
 app.get('/grasveld.jpg',(_,res)=>res.sendFile(path.join(__dirname,'grasveld.jpg')));
