@@ -686,3 +686,475 @@ body,
     height: 100px !important
   }
 }
+
+/* Kleurkeuze */
+.color-box h3 {
+  margin: 8px 0;
+  font-size: 16px;
+  text-align: center
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  justify-items: center
+}
+
+.swatches button {
+  width: 36px;
+  height: 36px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #8aa893
+}
+
+.swatches button.active {
+  outline: 3px solid #254633;
+  outline-offset: 2px
+}
+
+.swatches .rainbow {
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red) !important
+}
+
+#wheelBox {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 13px
+}
+
+#wheelBox[hidden] {
+  display: none
+}
+
+#wheel {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: crosshair;
+  background: radial-gradient(closest-side, white, transparent), conic-gradient(red, yellow, lime, cyan, blue, magenta, red)
+}
+
+#wheelDot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 3px solid white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 3px #000;
+  pointer-events: none
+}
+
+#light {
+  display: block;
+  width: 100%
+}
+
+
+.symmetry-toggle {
+  width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #287a52;
+  border: 2px solid #287a52;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.symmetry-toggle.active {
+  background: #287a52;
+  color: white;
+}
+
+/* Insectenwei: ZOO Antwerpen-geinspireerde huisstijl. Bestaande functies blijven intact. */
+:root {
+  --zoo-red: #df312b;
+  --zoo-ink: #171717;
+  --zoo-cream: #fff8ee;
+  --zoo-green: #315d43;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--zoo-ink);
+  background: var(--zoo-cream);
+}
+
+body,
+.skyview {
+  color: var(--zoo-ink);
+  background-color: var(--zoo-cream) !important;
+  background-image: none !important;
+}
+
+.view {
+  padding: clamp(14px, 2vw, 28px);
+}
+
+#home {
+  background: linear-gradient(120deg, rgba(20, 43, 30, .88), rgba(20, 43, 30, .56)), url('grasveld.jpg') center/cover !important;
+  color: #fff;
+}
+
+#home .center {
+  max-width: 880px;
+  margin: clamp(45px, 12vh, 130px) auto;
+  padding: clamp(24px, 5vw, 65px);
+  background: rgba(18, 35, 26, .40);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 8px;
+}
+
+#home h1 {
+  font-size: clamp(50px, 9vw, 100px);
+  letter-spacing: -.055em;
+  line-height: 1;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+
+#home .row {
+  margin-top: 34px;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -.035em;
+}
+
+button {
+  border-radius: 6px;
+  font-weight: 750;
+  box-shadow: none;
+  transition: background .15s, transform .15s;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffbc45;
+  outline-offset: 3px;
+}
+
+.primary,
+#send {
+  background: var(--zoo-red) !important;
+  color: #fff !important;
+}
+
+.primary:hover,
+#send:hover {
+  background: #b82421 !important;
+}
+
+#home button:not(.primary) {
+  color: var(--zoo-ink);
+  background: #fff;
+}
+
+.top {
+  max-width: 1400px;
+  border-bottom: 3px solid var(--zoo-red);
+  padding-bottom: 12px;
+}
+
+.top h1 {
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+#bouw .workspace {
+  max-width: 1400px;
+}
+
+#bouw .panel,
+#bouw .stage {
+  background: #fffdf8 !important;
+  border: 1px solid #e4dfd6;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px #17171710;
+}
+
+#bouw .canvasbox {
+  background: #f6f3e8 !important;
+  border: 2px solid #e6e1d5;
+  border-radius: 8px;
+}
+
+.tabs button,
+.side-choice button {
+  background: #eeeae2;
+  color: #171717;
+}
+
+.tabs button.active,
+.palette button.active,
+.side-choice button.active {
+  background: #ffe3df !important;
+  outline: 2px solid var(--zoo-red) !important;
+}
+
+.palette button {
+  border-radius: 7px;
+  border: 1px solid #e7e1d8;
+}
+
+.palette button:hover {
+  background: #fff1e9;
+}
+
+#bouw .palette .none-choice.active {
+  outline: 2px solid var(--zoo-red) !important;
+}
+
+.print-option {
+  background: #f1eee5;
+  border: 1px solid #d7d1c5;
+  border-radius: 6px;
+}
+
+.print-option input,
+#brush {
+  accent-color: var(--zoo-red);
+}
+
+.symmetry-toggle {
+  border-color: var(--zoo-red);
+  border-radius: 7px;
+}
+
+.symmetry-toggle.active {
+  background: #ffe6df;
+}
+
+.symmetry-toggle.active .switch {
+  background: var(--zoo-red);
+}
+
+#customColor {
+  border-color: var(--zoo-red);
+}
+
+#vlieg {
+  background: linear-gradient(180deg, rgba(20, 44, 30, .13), rgba(20, 44, 30, .38)), url('grasveld.jpg') center/cover !important;
+}
+
+#vlieg .top {
+  background: #fffdf4ed;
+  border-radius: 7px;
+  padding: 12px;
+}
+
+#vlieg #count {
+  font-weight: 800;
+}
+
+#message {
+  color: #245d3e;
+}
+
+@media(max-width:720px) {
+  #home .center {
+    margin: 8vh auto
+  }
+
+  #home .row button {
+    width: 100%
+  }
+
+  #bouw .top h1 {
+    font-size: 19px
+  }
+}
+
+
+/* Insectenwei: balk weg en grasveld op oorspronkelijke resolutie. */
+#vlieg .top {
+  display: none !important;
+}
+
+#vlieg {
+  background-image: url('grasveld.jpg') !important;
+  background-color: #87ae35 !important;
+  background-size: 675px 1200px !important;
+  background-repeat: repeat !important;
+  background-position: left top !important;
+  background-attachment: fixed !important;
+}
+
+
+/* Typografie en kleuren afgestemd op de aangeleverde ZOO-referentie. */
+:root {
+  --zoo-red: #ff7777;
+  --zoo-ink: #005773;
+  --zoo-cream: #faf8ed;
+  color: #18272a;
+  background: #faf8ed;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  color: #18272a;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+#home h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: -.045em;
+}
+
+#bouw .top h1,
+#vlieg .top h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  text-transform: none;
+}
+
+button,
+.tabs button,
+.palette-nav,
+.print-option {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 900;
+  letter-spacing: .015em;
+}
+
+.primary,
+#send {
+  background: #ff7777 !important;
+  color: #151d20 !important;
+}
+
+.primary:hover,
+#send:hover {
+  background: #f35f64 !important;
+}
+
+.top {
+  border-bottom-color: #ff7777;
+}
+
+#bouw .panel,
+#bouw .stage {
+  background: #faf8ed !important;
+}
+
+#bouw .canvasbox {
+  background: #fffdf7 !important;
+}
+
+.tabs button.active,
+.palette button.active,
+.side-choice button.active {
+  outline-color: #ff7777 !important;
+  background: #ffe3dc !important;
+}
+
+.symmetry-toggle {
+  border-color: #ff7777;
+}
+
+.symmetry-toggle.active .switch {
+  background: #ff7777;
+}
+
+#message {
+  color: #005773;
+}
+
+/* Gebruik de originele 675 x 1200 foto op 1:1 pixels, zonder cover, filters of vergroting. */
+#vlieg {
+  background: #87ae35 url('grasveld.jpg') left top / 675px 1200px repeat !important;
+}
+
+#vlieg .top {
+  display: none !important;
+}
+
+#vlieg .meadow-back {
+  position: fixed;
+  z-index: 10;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: #faf8ed;
+  color: #005773;
+  border: 2px solid #005773;
+  border-radius: 6px;
+  font-size: 30px;
+  line-height: 1;
+  box-shadow: 0 2px 8px #0002;
+  pointer-events: auto;
+}
+
+#vlieg .meadow-back:hover {
+  background: #fff;
+}
+
+@media(max-width:720px) {
+  #vlieg .meadow-back {
+    top: 12px;
+    left: 12px;
+    width: 46px;
+    height: 46px
+  }
+}
+
+
+/* Kleinere herhaling van het originele grasveld: geen cover, randen of tussenruimte. */
+#vlieg {
+  background-color: #87ae35 !important;
+  background-image: url('grasveld.jpg') !important;
+  background-size: 340px auto !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-attachment: fixed !important;
+}
+
+#fullscreenBtn {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  z-index: 999999 !important;
+
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  width: 50px;
+  height: 50px;
+  padding: 0;
+
+  background: #fffaf0 !important;
+  color: #005470 !important;
+  border: 2px solid #005470;
+  border-radius: 50%;
+
+  font-size: 28px;
+  cursor: pointer;
+}
