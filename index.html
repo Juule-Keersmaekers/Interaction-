@@ -1440,7 +1440,7 @@
       if (style === 'schild') detail = `M250 ${top + 45}L250 ${bottom - 4}M${250 - w[1] * .8} ${at(2) - 12}Q250 ${at(2) + 22} ${250 + w[1] * .8} ${at(2) - 12}`;
       if (style === 'stippen') detail = `M250 ${top + 4}L250 ${bottom - 4}` + [[2, .5], [3, .65], [4, .4]].map(([i, f]) => [-1, 1].map(k => `M${250 + k * w[i - 1] * f - 11} ${at(i)}a11 11 0 1 0 22 0a11 11 0 1 0 -22 0`).join('')).join('');
       if (style === 'vacht') detail = [2, 3, 4].map(i => { const x = w[i - 1] * .8, y = at(i); return `M${250 - x} ${y}` + Array.from({ length: 6 }, (_, k) => `l${x / 6} ${k % 2 ? -10 : 10}l${x / 6} ${k % 2 ? 10 : -10}`).join('') }).join('');
-      return { rx: Math.max(...w), ry: (bottom - top) / 2, cy: (top + bottom) / 2, shape: `<path d="${blob(top, bottom, w)}"/>`, detail };
+      return { top, bottom, w, rx: Math.max(...w), ry: (bottom - top) / 2, cy: (top + bottom) / 2, shape: `<path d="${blob(top, bottom, w)}"/>`, detail };
     }
     const BODIES = [
       body(185, 478, [26, 32, 22, 27, 18, 21, 12], 'ringen'),
@@ -1455,6 +1455,17 @@
       body(204, 434, [58, 80, 84, 80, 60], 'vacht'),
       body(196, 452, [34, 52, 56, 44, 28], 'vacht')
     ];
+    // Halve breedte van de echte (gebogen) omtrek op hoogte y, zodat de poten precies aansluiten.
+    function edgeAt(b, y) {
+      const n = b.w.length + 1, right = [[250 - b.w[0], b.top + (b.bottom - b.top) / n], [250, b.top], ...b.w.map((x, i) => [250 + x, b.top + (b.bottom - b.top) * (i + 1) / n]), [250, b.bottom], [250 - b.w[b.w.length - 1], b.bottom - (b.bottom - b.top) / n]];
+      let best = 250, gap = Infinity;
+      for (let s = 1; s < right.length - 2; s++) for (let t = 0; t <= 1; t += .02) {
+        const [a, p, c, d] = right.slice(s - 1, s + 3);
+        const at = k => { const c1 = p[k] + (c[k] - a[k]) / 6, c2 = c[k] - (d[k] - p[k]) / 6, u = 1 - t; return u * u * u * p[k] + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * c[k] };
+        const dy = Math.abs(at(1) - y); if (dy < gap) { gap = dy; best = at(0) }
+      }
+      return best - 250;
+    }
     function bodyMarkup(type, c) {
       const b = BODIES[type] || BODIES[0];
       return `<g fill="${c}" stroke="#20262b" stroke-width="6" stroke-linejoin="round">${b.shape}</g><path d="${b.detail}" fill="none" stroke="#20262b" stroke-width="3" opacity=".8" pointer-events="none"/>`;
@@ -1577,8 +1588,8 @@
       const d = LEG_SHAPES[type] || LEG_SHAPES[0];
       const paths = Array.from({ length: count }, (_, i) => {
         const y = cy - ry * .72 + (i + .5) * (ry * 1.44 / count);
-        const t = (y - cy) / ry, edge = rx * Math.sqrt(Math.max(0, 1 - t * t));
-        const x = 250 + sign * (edge - 3);
+        const edge = edgeAt(BODIES[bodyType], y);
+        const x = 250 + sign * (edge - 2);
         const scale = count > 7 ? .46 : count > 4 ? .66 : count === 4 ? .85 : 1;
         const tilt = (i - (count - 1) / 2) * 5;
         return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sign * scale} ${scale}) rotate(${tilt})"><path d="${d}" fill="none" stroke="#20262b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>`;
